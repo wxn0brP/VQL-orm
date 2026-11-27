@@ -1,12 +1,17 @@
 import { Arg } from "@wxn0brp/vql-client/vql";
-import { CollectionOpBuilder, GetCollectionsBuilder, RemoveBuilder } from ".";
-import { FindBuilder } from "./find";
+import { CountBuilder, FindBuilder } from "./find";
 import {
 	AddBuilder,
+	BulkAddBuilder,
 	ToggleOneBuilder,
 	UpdateBuilder,
 	UpdateOneOrAddBuilder,
 } from "./modify";
+import {
+	CollectionOpBuilder,
+	GetCollectionsBuilder,
+	RemoveBuilder,
+} from "./other";
 import { RelationBuilder } from "./relation";
 
 export class VQL_ORM {
@@ -27,6 +32,14 @@ export class VQL_ORM {
 
 	add(collection: string, data: Arg<any>) {
 		return new AddBuilder(this._dbName, collection, data);
+	}
+
+	bulkAdd(collection: string, datas: Arg<any>[]) {
+		return new BulkAddBuilder(this._dbName, collection, datas);
+	}
+
+	count(collection: string) {
+		return new CountBuilder(this._dbName, collection);
 	}
 
 	update(collection: string) {

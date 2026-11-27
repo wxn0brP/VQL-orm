@@ -2,7 +2,7 @@ import { Arg, Updater } from "@wxn0brp/vql-client/vql";
 import { VQLUQ } from "@wxn0brp/vql-client/vql";
 import { BaseBuilder, Builder } from "./base";
 
-export class AddBuilder extends BaseBuilder {
+export class AddBuilder extends Builder {
 	_idGen?: boolean;
 
 	constructor(
@@ -24,6 +24,31 @@ export class AddBuilder extends BaseBuilder {
 		};
 		if (this._idGen !== undefined) data.id_gen = this._idGen;
 		return this._buildQuery("add", data);
+	}
+}
+
+export class BulkAddBuilder extends Builder {
+	_idGen?: boolean;
+
+	constructor(
+		dbName: string,
+		public _collection: string,
+		public _datasValue: Arg<any>[],
+	) {
+		super(dbName);
+	}
+
+	id_gen(id_gen: boolean) {
+		this._idGen = id_gen;
+		return this;
+	}
+
+	query(): VQLUQ {
+		const data: any = {
+			datas: this._datasValue,
+		};
+		if (this._idGen !== undefined) data.id_gen = this._idGen;
+		return this._buildQuery("bulkAdd", data);
 	}
 }
 export class UpdateBuilder extends BaseBuilder {

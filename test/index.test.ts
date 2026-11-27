@@ -65,7 +65,6 @@ test("4. query generation after chaining", () => {
 		.where({
 			published: true,
 		})
-		.limit(5)
 		.one(true);
 
 	const query: any = orm.query();
@@ -75,7 +74,7 @@ test("4. query generation after chaining", () => {
 		"content",
 	]);
 	expect(query.d.findOne.search.published).toBe(true);
-	expect(query.d.findOne.limit).toBe(5);
+	expect(query.d.findOne.limit).toBeUndefined();
 });
 
 test("5. set database name", () => {
@@ -293,7 +292,13 @@ test("21. vars with all builders", () => {
 	const addQuery: any = orm.add("users", {}).var("test", 2).query();
 	expect(addQuery.var.test).toBe(2);
 
-	const updateQuery: any = orm.update("users").var("test", 3).query();
+	const updateQuery: any = orm
+		.update("users")
+		.where({
+			id: 1,
+		})
+		.var("test", 3)
+		.query();
 	expect(updateQuery.var.test).toBe(3);
 });
 
@@ -554,8 +559,12 @@ test("37. relation with select", () => {
 		.query();
 
 	expect(query.r.select).toEqual([
-		"title",
-		"content",
+		[
+			"title",
+		],
+		[
+			"content",
+		],
 	]);
 });
 
@@ -630,8 +639,12 @@ test("40. relation full query", () => {
 	expect(query.r.relations.comments.type).toBe("1n");
 	expect(query.r.many).toBe(true);
 	expect(query.r.select).toEqual([
-		"title",
-		"content",
+		[
+			"title",
+		],
+		[
+			"content",
+		],
 	]);
 	expect(query.r.options.limit).toBe(10);
 	expect(query.r.options.offset).toBe(0);

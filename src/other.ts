@@ -24,9 +24,7 @@ export class CollectionOpBuilder extends Builder {
 	}
 
 	query(): VQLUQ {
-		return this._buildQuery(this._op, {
-			collection: this._collection,
-		});
+		return this._buildQuery(this._op, {});
 	}
 }
 

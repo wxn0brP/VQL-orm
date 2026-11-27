@@ -8,18 +8,26 @@ export class RelationBuilder extends Builder {
 	];
 	_relations?: Record<string, any>;
 	_manyValue?: boolean;
-	_selectValues?: string[];
+	_selectValues?: string[][];
 	_optionsValue?: Record<string, any>;
 
 	constructor(dbName: string) {
 		super(dbName);
 	}
 
-	path(collection: string, field: string) {
-		this._path = [
-			collection,
-			field,
-		];
+	path(collection: string): this;
+	path(db: string, collection: string): this;
+	path(dbOrCollection: string, collection?: string) {
+		this._path =
+			collection === undefined
+				? [
+						this._dbName,
+						dbOrCollection,
+					]
+				: [
+						dbOrCollection,
+						collection,
+					];
 		return this;
 	}
 
@@ -33,8 +41,17 @@ export class RelationBuilder extends Builder {
 		return this;
 	}
 
-	select(...fields: string[]) {
-		this._selectValues = (this._selectValues || []).concat(fields);
+	select(...fields: (string | string[])[]) {
+		this._selectValues = [
+			...(this._selectValues || []),
+			...fields.map(field =>
+				Array.isArray(field)
+					? field
+					: [
+							field,
+						],
+			),
+		];
 		return this;
 	}
 
@@ -44,6 +61,11 @@ export class RelationBuilder extends Builder {
 	}
 
 	query(): VQLUQ {
+		if (!this._path)
+			throw new Error(
+				"VQL ORM: relation requires .path(collection) or .path(db, collection).",
+			);
+
 		const r: any = {
 			path: this._path,
 			search: this._searchValue || {},

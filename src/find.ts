@@ -1,5 +1,5 @@
 import type { VQLUQ } from "@wxn0brp/vql-client/vql";
-import { BaseBuilder } from "./base";
+import { BaseBuilder, Builder } from "./base";
 
 export class FindBuilder extends BaseBuilder {
 	_selectValues?: string[];
@@ -34,8 +34,25 @@ export class FindBuilder extends BaseBuilder {
 		return this;
 	}
 
-	sortBy(field: string) {
+	sortBy(field: string, asc?: boolean): this;
+	sortBy(
+		fields: {
+			field: string;
+			asc?: boolean;
+		}[],
+	): this;
+	sortBy(
+		field:
+			| string
+			| {
+					field: string;
+					asc?: boolean;
+			  }[],
+		asc?: boolean,
+	) {
 		this._setOption("sortBy", field);
+		if (typeof field === "string" && asc !== undefined)
+			this._setOption("sortAsc", asc);
 		return this;
 	}
 
@@ -64,6 +81,16 @@ export class FindBuilder extends BaseBuilder {
 		return this;
 	}
 
+	sum(field: any) {
+		this._setOption("sum", field);
+		return this;
+	}
+
+	distinct(field: any) {
+		this._setOption("distinct", field);
+		return this;
+	}
+
 	groupBy(field: any) {
 		this._setOption("groupBy", field);
 		return this;
@@ -82,15 +109,41 @@ export class FindBuilder extends BaseBuilder {
 	}
 
 	query(): VQLUQ {
+		if (
+			this._oneValue &&
+			(this._limitValue !== undefined || this._optionsValue)
+		)
+			throw new Error(
+				"VQL ORM: findOne does not support limit or options, remove .limit()/.offset()/.sortBy() and other find options.",
+			);
+
 		const data: any = {};
 		if (this._selectValues?.length) data.select = this._selectValues;
-		if (this._limitValue) data.limit = this._limitValue;
-		if (this._optionsValue) data.options = this._optionsValue;
+		if (this._limitValue !== undefined) {
+			data.limit = this._limitValue;
+			data.options = {
+				...this._optionsValue,
+				limit: this._limitValue,
+			};
+		} else if (this._optionsValue) data.options = this._optionsValue;
 
 		const searchOpts: any = {};
 		if (this._excludeValues?.length) searchOpts.exclude = this._excludeValues;
 		if (Object.keys(searchOpts).length) data.searchOpts = searchOpts;
 
 		return this._buildQuery("find", data);
+	}
+}
+
+export class CountBuilder extends Builder {
+	constructor(
+		dbName: string,
+		public _collection: string,
+	) {
+		super(dbName);
+	}
+
+	query(): VQLUQ {
+		return this._buildQuery("count", {});
 	}
 }

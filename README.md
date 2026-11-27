@@ -29,7 +29,7 @@ const userQuery =
     $gt: { age: 18 }
   })
   .limit(10)
-  .query(); // This generates the final VQL query object and resets the builder
+  .query(); // This generates the final VQL query object
 
 console.log(JSON.stringify(userQuery, null, 2));
 ```
@@ -58,6 +58,28 @@ This will produce the following VQL query object:
   }
 }
 ```
+
+### More operations
+
+```typescript
+// Count matching records
+const countQuery = VO("myShop").count("users").where({ status: "active" }).query();
+
+// Add many records at once
+const bulkQuery = VO("myShop")
+  .bulkAdd("users", [{ name: "John" }, { name: "Jane" }])
+  .query();
+```
+
+`find` also supports `min`, `max`, `avg`, `sum`, `distinct`, `groupBy` and `count` aggregations through the chainable builder.
+
+### Safety
+
+Operations that can change data (`remove`, `removeOne`, `update`, `updateOne`, `updateOneOrAdd`, `toggleOne`) require an explicit `.where()`. Calling `.query()` without it throws an error instead of targeting all records.
+
+`findOne` (`.one()`) does not support pagination or sorting options such as `limit`, `offset` or `sortBy`; using them throws.
+
+`relation().path()` accepts the collection name and uses the ORM database name, or an explicit database and collection: `.path("users")` or `.path("main", "users")`. Relation `select` accepts strings and nested paths, for example `.select("name", ["company", "name"])`.
 
 ## License
 
